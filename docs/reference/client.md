@@ -154,7 +154,8 @@ A playlist and its tracks. [Guide](../guide/playlists.md)
 | `max_pages` | Most pages to fetch. |
 | `browse_params` | Extra page parameters, e.g. `ArtistDetails.songs_browse_params`. |
 
-Raises `ValueError` if `limit` is negative or `max_pages < 1`.
+Raises `ValueError` if `limit` isn't a positive integer (or `None`), or if
+`max_pages < 1`.
 
 ## Lyrics
 

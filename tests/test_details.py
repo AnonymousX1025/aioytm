@@ -374,6 +374,17 @@ def test_a_failed_expansion_keeps_the_shorter_section():
     assert [p.id for p in artist.playlists] == ["PLthis", "PLmore"]
 
 
+def test_get_artist_requests_the_page_in_english():
+    # Sections are recognised by their English titles, so a client with
+    # another language must still fetch the artist page in English.
+    yt, calls = make_client(full_sections)
+    yt.language = "ja"
+
+    run(yt.get_artist(ARTIST_ID, expand=False))
+
+    assert calls[0]["context_extra"] == {"client": {"hl": "en"}}
+
+
 def test_get_artist_rejects_bad_input_and_unknown_pages():
     yt, _ = make_client(lambda *_: {"contents": {}})
 
@@ -612,8 +623,9 @@ def test_get_playlist_accepts_ids_and_urls_and_rejects_the_rest():
         with pytest.raises(InvalidURLError):
             run(yt.get_playlist(bad))
 
-    with pytest.raises(ValueError):
-        run(yt.get_playlist("PLabc123", limit=-1))
+    for bad_limit in (-1, 0, True, 2.5):
+        with pytest.raises(ValueError):
+            run(yt.get_playlist("PLabc123", limit=bad_limit))
 
     with pytest.raises(ValueError):
         run(yt.get_playlist("PLabc123", max_pages=0))

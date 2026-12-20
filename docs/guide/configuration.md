@@ -23,11 +23,12 @@ async with YTMusic(language="ja", country="JP") as yt:
   section titles and some song titles.
 - `country` (`gl`) sets the region used for availability and ranking.
 
-!!! tip
+!!! note
 
-    Artist pages are recognised by their section titles, which are matched
-    in English. If artist sections come back empty with another `language`,
-    use `language="en"` for `get_artist()`.
+    `get_artist()` always fetches the artist page in English, whatever
+    `language` is set to, because the page's sections are recognised by
+    their English titles. Its text (such as the bio) is therefore in
+    English.
 
 ## Timeouts
 
@@ -63,6 +64,12 @@ yt = YTMusic(retries=0)
 # Patient batch job: retry more, and wait out rate limits of up to 5 minutes.
 yt = YTMusic(retries=5, max_retry_after=300)
 ```
+
+## Proxies
+
+A client that creates its own session follows the standard `HTTP_PROXY`,
+`HTTPS_PROXY` and `NO_PROXY` environment variables. For any other proxy
+setup, pass in your own [session](#sharing-an-aiohttp-session).
 
 ## Sharing an aiohttp session
 

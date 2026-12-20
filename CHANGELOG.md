@@ -8,6 +8,19 @@ the version is below 1.0, a minor release may contain breaking changes.
 Each release's section becomes its GitHub release notes, so add the
 section **before** bumping `__version__`.
 
+## [0.1.1] - 2026-12-21
+
+### Fixed
+
+- `get_artist()` returned empty sections when the client's `language`
+  wasn't English. The artist page is now always requested in English.
+- The client's own session now honours the `HTTP_PROXY`, `HTTPS_PROXY`
+  and `NO_PROXY` environment variables.
+- The visitor-ID lookup now uses the client's `timeout` instead of a
+  fixed 10 seconds.
+- `get_playlist()` now rejects a `limit` that isn't a positive integer,
+  instead of making a request and returning no tracks for `limit=0`.
+
 ## [0.1.0] - 2026-12-20
 
 First release.
@@ -49,4 +62,5 @@ First release.
 - Optional `speed` extra (`pip install "aioytm[speed]"`) that parses
   responses with `orjson`.
 
+[0.1.1]: https://github.com/AnonymousX1025/aioytm/releases/tag/v0.1.1
 [0.1.0]: https://github.com/AnonymousX1025/aioytm/releases/tag/v0.1.0

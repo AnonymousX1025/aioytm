@@ -26,7 +26,7 @@ from .models import (
     Song,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 logging.getLogger(__name__).addHandler(logging.NullHandler())
 

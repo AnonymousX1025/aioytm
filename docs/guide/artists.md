@@ -15,6 +15,9 @@ for album in artist.albums:
     print(" ", album.year, album.title)
 ```
 
+The page is always fetched in English, whatever language the client uses,
+because its sections are recognised by their English titles.
+
 ## Which ID to pass
 
 Any of these work:

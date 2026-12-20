@@ -480,8 +480,10 @@ class YTMusic:
 
         playlist_id = _extract_playlist_id(playlist)
 
-        if limit is not None and limit < 0:
-            raise ValueError("Limit cannot be negative")
+        if limit is not None and (
+            not isinstance(limit, int) or isinstance(limit, bool) or limit < 1
+        ):
+            raise ValueError("Limit must be a positive integer or None")
 
         if max_pages < 1:
             raise ValueError("max_pages must be at least 1")
@@ -564,6 +566,7 @@ class YTMusic:
         params: str | None = None,
         click_tracking: str | None = None,
         original_url: str | None = None,
+        language: str | None = None,
     ) -> dict:
         payload = {"browseId": browse_id}
 
@@ -571,9 +574,16 @@ class YTMusic:
             payload["params"] = params
 
         context_extra = {}
+        client = {}
 
         if original_url:
-            context_extra["client"] = {"originalUrl": original_url}
+            client["originalUrl"] = original_url
+
+        if language:
+            client["hl"] = language
+
+        if client:
+            context_extra["client"] = client
 
         if click_tracking:
             context_extra["clickTracking"] = {"clickTrackingParams": click_tracking}
@@ -630,7 +640,9 @@ class YTMusic:
 
         artist_id = _extract_browse_id(artist, "artist")
 
-        response = await self.browse_raw(artist_id)
+        # Artist sections are recognised by their (English) titles, so the
+        # page is always requested in English, whatever the client language.
+        response = await self.browse_raw(artist_id, language="en")
         details = self.details_parser.parse_artist_page(response, artist_id)
 
         if expand:

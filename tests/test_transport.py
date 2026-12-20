@@ -197,3 +197,13 @@ def test_retry_after_parsing():
     assert transport_module._parse_retry_after(None) is None
     assert transport_module._parse_retry_after("garbage") is None
     assert transport_module._parse_retry_after("Wed, 21 Oct 2015 07:28:00 GMT") == 0
+
+
+def test_visitor_lookup_uses_the_client_timeout():
+    assert AiohttpClient(timeout=45).visitor.timeout == 45
+
+
+async def test_own_session_honours_proxy_environment_variables():
+    async with AiohttpClient() as http:
+        session = await http.get_session()
+        assert session.trust_env is True

@@ -105,7 +105,7 @@ class AiohttpClient:
             language=language, country=country, version=android_client_version
         )
 
-        self.visitor = Visitor(ttl=visitor_ttl)
+        self.visitor = Visitor(ttl=visitor_ttl, timeout=timeout)
 
         self._session = session
         self._owns_session = session is None
@@ -142,6 +142,7 @@ class AiohttpClient:
             if session is None:
                 session = self._session = aiohttp.ClientSession(
                     timeout=self.timeout,
+                    trust_env=True,
                     connector=aiohttp.TCPConnector(
                         limit=self.connection_limit,
                         limit_per_host=self.connection_limit_per_host,
