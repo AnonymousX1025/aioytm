@@ -1,0 +1,125 @@
+# Releases automatically when the version in aioytm/__init__.py changes on
+# master: publishes to PyPI, then tags the commit and creates a GitHub release
+# with the matching CHANGELOG.md section as notes. Pushes that don't change
+# the version do nothing.
+#
+# One-time setup:
+#   - PyPI Trusted Publishing for project "aioytm": repository
+#     AnonymousX1025/aioytm, workflow "publish.yml", environment "pypi".
+#   - A GitHub environment named "pypi" (Settings → Environments).
+name: Release
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "aioytm/__init__.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check for a new version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # all tags
+      - id: version
+        run: |
+          version=$(python3 scripts/get_version.py)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+            echo "v$version is already released; nothing to do."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Fails (and stops the release) if CHANGELOG.md has no section for it.
+          python3 scripts/release_notes.py "$version" > /dev/null
+          echo "Releasing v$version."
+          echo "release=true" >> "$GITHUB_OUTPUT"
+
+          if [[ "$version" =~ (a|b|rc|dev)[0-9]+$ ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    name: Test and build
+    needs: check
+    if: needs.check.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run pytest -q
+      - run: uv build
+      - run: uvx twine check --strict dist/*
+      - name: Check the built version
+        run: ls dist | grep -F "aioytm-${{ needs.check.outputs.version }}-py3-none-any.whl"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  pypi:
+    name: Publish to PyPI
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/aioytm/${{ needs.check.outputs.version }}/
+    permissions:
+      id-token: write # Trusted Publishing
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          # Lets a re-run continue to the GitHub release if this version
+          # already reached PyPI in an earlier, partly failed run.
+          skip-existing: true
+
+  github-release:
+    name: Create GitHub release
+    needs: [check, pypi]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the tag and release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+          PRERELEASE: ${{ needs.check.outputs.prerelease }}
+        run: |
+          python3 scripts/release_notes.py "$VERSION" > notes.md
+          flags=()
+          [ "$PRERELEASE" = "true" ] && flags+=(--prerelease)
+          gh release create "v$VERSION" dist/* \
+            --title "v$VERSION" \
+            --notes-file notes.md \
+            --target "$GITHUB_SHA" \
+            "${flags[@]}"

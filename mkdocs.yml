@@ -1,0 +1,97 @@
+site_name: aioytm
+site_description: Async Python client for YouTube Music — search, synced lyrics, artists, albums and playlists.
+site_url: https://anonymousx1025.github.io/aioytm/
+repo_url: https://github.com/AnonymousX1025/aioytm
+repo_name: AnonymousX1025/aioytm
+edit_uri: edit/master/docs/
+copyright: Unofficial client — not affiliated with Google or YouTube. MIT licensed.
+
+theme:
+  name: material
+  icon:
+    logo: material/music-circle
+    repo: fontawesome/brands/github
+  favicon: assets/favicon.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: red
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: red
+      accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - navigation.instant
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.action.edit
+    - toc.follow
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.inlinehilite
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.snippets:
+      check_paths: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/AnonymousX1025/aioytm
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/aioytm/
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installation: getting-started/installation.md
+      - Quickstart: getting-started/quickstart.md
+  - Guides:
+      - Searching: guide/search.md
+      - Lyrics: guide/lyrics.md
+      - Artists: guide/artists.md
+      - Albums: guide/albums.md
+      - Playlists: guide/playlists.md
+      - Error handling: guide/errors.md
+      - Configuration: guide/configuration.md
+      - Exporting results: guide/exporting.md
+      - Raw API access: guide/raw-api.md
+  - API reference:
+      - YTMusic: reference/client.md
+      - Models: reference/models.md
+      - Enums: reference/enums.md
+      - Exceptions: reference/exceptions.md
+  - Project:
+      - Changelog: project/changelog.md
+      - Contributing: project/contributing.md
+      - Releasing: project/releasing.md

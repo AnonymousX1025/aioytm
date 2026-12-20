@@ -1,0 +1,88 @@
+[project]
+name = "aioytm"
+dynamic = ["version"]
+description = "Asynchronous Python client for YouTube Music: search, synced lyrics, artists, albums and playlists"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "AnonymousX1025", email = "notanony@hotmail.com" }]
+keywords = ["youtube", "youtube-music", "music", "lyrics", "asyncio", "aiohttp", "innertube"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+
+dependencies = [
+    "aiohttp>=3.14.5",
+]
+
+[project.optional-dependencies]
+# Faster JSON decoding of large InnerTube responses.
+speed = ["orjson>=3.10"]
+
+[project.urls]
+Homepage = "https://github.com/AnonymousX1025/aioytm"
+Documentation = "https://anonymousx1025.github.io/aioytm/"
+Repository = "https://github.com/AnonymousX1025/aioytm"
+Issues = "https://github.com/AnonymousX1025/aioytm/issues"
+Changelog = "https://anonymousx1025.github.io/aioytm/project/changelog/"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "aioytm/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["aioytm"]
+
+[tool.hatch.build.targets.sdist]
+include = ["aioytm", "tests", "examples", "docs", "mkdocs.yml", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.14",
+]
+docs = [
+    "mkdocs-material>=9.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "RUF"]
+ignore = [
+    "E501",    # long lines are left to the formatter's judgement
+    "B008",    # function calls in defaults (dataclass field factories)
+    "RUF001",  # ambiguous unicode: "•" and "♪" are real data here
+    "RUF002",
+    "RUF003",
+    "RUF012",  # class-level dict constants on client profiles
+    "RUF022",  # __all__ is kept in a curated, readable order
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+"examples/*" = ["ASYNC230"]

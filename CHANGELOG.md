@@ -1,0 +1,52 @@
+# Changelog
+
+All notable changes to this project are documented here. The format is
+based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
+this project follows [Semantic Versioning](https://semver.org/). While
+the version is below 1.0, a minor release may contain breaking changes.
+
+Each release's section becomes its GitHub release notes, so add the
+section **before** bumping `__version__`.
+
+## [0.1.0] - 2026-12-20
+
+First release.
+
+### Added
+
+- `YTMusic`, an async client for YouTube Music built on `aiohttp`, usable
+  as an async context manager or with an existing `aiohttp.ClientSession`.
+- Search for songs, artists, albums/singles/EPs and playlists, following
+  pagination automatically. `search()` also resolves a video URL or ID
+  directly to that song.
+- Playlist search by `PlaylistFilter.FEATURED`, `COMMUNITY` or `ALL`
+  (both searched concurrently, featured results first).
+- `get_artist()`: bio, subscribers, top songs, albums, singles & EPs,
+  playlists and related artists, with partly-shown sections expanded
+  concurrently.
+- `get_album()`: album/single/EP details with the full track list and
+  other versions.
+- `get_playlist()`: playlist details with every track, following
+  continuations, and `complete` / `unavailable_count` to tell whether the
+  track list is whole.
+- `get_lyrics()`: synced (timed) lyrics with a plain-text fallback, and
+  optional pronunciation and translation via `LyricsFilter`.
+- Lyrics export to LRC and SRT, choosing the text with `LyricsMode`.
+- Typed, slotted dataclass results with `to_dict()` for JSON output, and
+  a `py.typed` marker for type checkers.
+- An exception hierarchy rooted at `MusicSearchError`: `InvalidURLError`,
+  `InvalidResponseError`, `NetworkError`, `HTTPError` and
+  `RateLimitedError`, so `aiohttp` errors never leak out.
+- Automatic retries on 429, 5xx and connection errors, with jittered
+  exponential backoff that honours `Retry-After` (capped by
+  `max_retry_after`).
+- A cached visitor ID for the web client, with failed lookups remembered
+  for 5 minutes instead of retried on every request.
+- `web_client_version` / `android_client_version` (and the
+  `AIOYTM_WEB_CLIENT_VERSION` / `AIOYTM_ANDROID_CLIENT_VERSION` environment
+  variables) to override the InnerTube client versions without a new
+  release.
+- Optional `speed` extra (`pip install "aioytm[speed]"`) that parses
+  responses with `orjson`.
+
+[0.1.0]: https://github.com/AnonymousX1025/aioytm/releases/tag/v0.1.0
