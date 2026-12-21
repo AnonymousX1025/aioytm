@@ -35,13 +35,13 @@ for song in songs:
 ```
 
 Each result is a [`Song`](../reference/models.md#song) dataclass, with
-fields such as `title`, `video_id`, `artists`, `album`, `duration` and
+fields such as `title`, `id`, `artists`, `album`, `duration` and
 `thumbnail`.
 
 ## Get its lyrics
 
 ```python
-lyrics = await yt.get_lyrics(songs[0].video_id)
+lyrics = await yt.get_lyrics(songs[0].id)
 
 if lyrics is None:
     print("No lyrics for this track")

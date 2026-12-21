@@ -19,7 +19,7 @@ async def main():
         song = (await yt.search("deja vu olivia rodrigo", limit=1))[0]
         print(song.title, "—", song.artists[0].name, song.url)
 
-        lyrics = await yt.get_lyrics(song.video_id)
+        lyrics = await yt.get_lyrics(song.id)
         if lyrics:
             print(lyrics.text)
 

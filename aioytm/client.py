@@ -145,7 +145,7 @@ class YTMusic:
 
         async with YTMusic() as yt:
             songs = await yt.search("deja vu olivia rodrigo")
-            lyrics = await yt.get_lyrics(songs[0].video_id)
+            lyrics = await yt.get_lyrics(songs[0].id)
 
     A video/song URL or bare video ID passed to `search()` or
     `get_lyrics()` is resolved directly instead of running a text search.
@@ -292,7 +292,7 @@ class YTMusic:
             query,
             SONG_FILTER,
             self.parser.parse_songs,
-            lambda song: song.video_id,
+            lambda song: song.id,
             limit,
         )
 
@@ -309,7 +309,7 @@ class YTMusic:
 
         song = self.parser.parse_player(response)
 
-        if song.video_id != video_id:
+        if song.id != video_id:
             raise InvalidResponseError("Returned video ID does not match request")
 
         return [song]

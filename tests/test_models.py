@@ -10,7 +10,7 @@ from aioytm.parsers.base import BaseParser
 def make_playlist():
     track = PlaylistTrack(
         title="Song",
-        video_id="abcdefghijk",
+        id="abcdefghijk",
         artists=[Artist("A", "UCa", "https://music.youtube.com/channel/UCa")],
         album=Album("Al", "MPREx", "https://music.youtube.com/browse/MPREx"),
         thumbnails=[
@@ -87,3 +87,15 @@ def test_tree_walkers_match_a_plain_recursive_walk():
 def test_tree_walkers_accept_scalars():
     assert list(BaseParser.find_renderers(None, "a")) == []
     assert BaseParser.find_all("x", ["a"]) == {"a": []}
+
+
+def test_song_uses_id_not_video_id():
+    track = make_playlist().tracks[0]
+
+    assert track.id == "abcdefghijk"
+    assert track.url == "https://music.youtube.com/watch?v=abcdefghijk"
+    assert not hasattr(track, "video_id")
+
+    data = track.to_dict()
+    assert data["id"] == "abcdefghijk"
+    assert "video_id" not in data

@@ -21,6 +21,8 @@ class FakeYouTube:
         self.responses = []  # queued (status, json_body, headers) for the API
         self.home_status = 200
         self.home_body = HOME_PAGE
+        self.home_cookies = []
+        self.eu = False  # redirect to the consent page without a SOCS cookie
 
     async def api(self, request):
         self.api_calls.append(
@@ -35,6 +37,11 @@ class FakeYouTube:
 
     async def home(self, request):
         self.home_calls += 1
+        self.home_cookies.append(request.headers.get("Cookie"))
+
+        if self.eu and "SOCS" not in request.cookies:
+            raise web.HTTPFound("https://consent.youtube.com/m?continue=https://music.youtube.com/")
+
         return web.Response(text=self.home_body, status=self.home_status, content_type="text/html")
 
 
@@ -97,6 +104,32 @@ async def test_a_failed_visitor_lookup_is_remembered(fake):
 
     assert fake.home_calls == 1
     assert len(fake.api_calls) == 3
+
+
+async def test_visitor_lookup_sends_the_consent_cookie(fake):
+    async with AiohttpClient(retries=0) as http:
+        await http.request("search", payload={})
+
+    assert fake.home_cookies == ["SOCS=CAI"]
+    # Only the lookup carries it: API calls are unchanged.
+    assert "Cookie" not in fake.api_calls[0]["headers"]
+
+
+async def test_visitor_id_is_found_behind_the_eu_consent_redirect(fake):
+    fake.eu = True
+
+    async with AiohttpClient(retries=0) as http:
+        await http.request("search", payload={})
+
+        assert http.visitor_id == "CgtWSVNJVE9S"
+
+    assert fake.api_calls[0]["headers"]["X-Goog-Visitor-Id"] == "CgtWSVNJVE9S"
+
+
+def test_consent_cookie_keeps_existing_cookies():
+    assert Visitor._with_consent(None) == {"Cookie": "SOCS=CAI"}
+    assert Visitor._with_consent({"cookie": "PREF=hl=en"}) == {"cookie": "PREF=hl=en; SOCS=CAI"}
+    assert Visitor._with_consent({"Cookie": "SOCS=CAE"}) == {"Cookie": "SOCS=CAE"}
 
 
 async def test_visitor_rate_limit_is_raised(fake):

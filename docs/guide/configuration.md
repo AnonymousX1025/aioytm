@@ -101,6 +101,10 @@ hours), and sends it with every web-client request.
 - An HTTP 401, 403 or 429 during the lookup is raised, since the real
   request would fail too.
 - `use_visitor=False` skips the lookup entirely, saving one request.
+- The lookup sends a cookie-consent cookie (`SOCS=CAI`, "reject all"), so
+  in the EU it gets the home page instead of a redirect to
+  consent.youtube.com. Only that one request carries it; API requests
+  don't, and nothing is stored in your session's cookie jar.
 
 ```python
 await yt.get_visitor_id()  # fetch (or return the cached) ID

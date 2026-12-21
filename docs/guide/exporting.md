@@ -18,7 +18,7 @@ Each song comes out like this:
 ```json
 {
   "title": "Levitating",
-  "video_id": "TUVcZfQe-Kw",
+  "id": "TUVcZfQe-Kw",
   "artists": [{"name": "Dua Lipa", "id": "UCedvOgsKFzcK3hA5taf3KoQ", "url": "https://music.youtube.com/channel/UCedvOgsKFzcK3hA5taf3KoQ"}],
   "album": {"name": "Future Nostalgia", "id": "MPREb_…", "url": "https://music.youtube.com/browse/MPREb_…"},
   "duration": "3:24",

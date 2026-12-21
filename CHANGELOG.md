@@ -5,8 +5,31 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project follows [Semantic Versioning](https://semver.org/). While
 the version is below 1.0, a minor release may contain breaking changes.
 
-Each release's section becomes its GitHub release notes, so add the
-section **before** bumping `__version__`.
+## [0.2.0] - 2026-12-21
+
+### Changed
+
+- **Breaking:** `Song.video_id` is renamed to `Song.id`, matching `id` on
+  `Artist`, `Album`, `AlbumResult`, `PlaylistResult` and the details
+  models. This also applies to `AlbumTrack` and `PlaylistTrack`, which
+  extend `Song`. Create songs with `Song(title=..., id=...)`, and read
+  `"id"` instead of `"video_id"` from `to_dict()`.
+  There is no alias: `song.video_id` now raises `AttributeError`.
+  `Lyrics.video_id` and `PlaylistTrack.playlist_set_video_id` are
+  unchanged.
+
+### Fixed
+
+- The visitor-ID lookup could never get an ID in the EU, where
+  music.youtube.com redirects to a cookie-consent page. That request now
+  sends a consent cookie (`SOCS=CAI`) and gets the home page. API
+  requests and your session's cookie jar are unaffected.
+
+### Documentation
+
+- The `Song` reference now lists every field, property and method with
+  an example, and the search guide links to it with a summary of the
+  most useful attributes.
 
 ## [0.1.1] - 2026-12-21
 
@@ -62,5 +85,6 @@ First release.
 - Optional `speed` extra (`pip install "aioytm[speed]"`) that parses
   responses with `orjson`.
 
+[0.2.0]: https://github.com/AnonymousX1025/aioytm/releases/tag/v0.2.0
 [0.1.1]: https://github.com/AnonymousX1025/aioytm/releases/tag/v0.1.1
 [0.1.0]: https://github.com/AnonymousX1025/aioytm/releases/tag/v0.1.0

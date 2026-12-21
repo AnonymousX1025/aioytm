@@ -336,10 +336,10 @@ class DetailsParser(ResultParser):
                     song = self.song_parser.parse_song(renderer)
 
                     # The same row can be reachable from both shelf types.
-                    if song is None or song.video_id in seen:
+                    if song is None or song.id in seen:
                         continue
 
-                    seen.add(song.video_id)
+                    seen.add(song.id)
                     values = {name: getattr(song, name) for name in SONG_FIELDS}
 
                     # Album pages don't repeat these on every row.
@@ -485,10 +485,10 @@ class DetailsParser(ResultParser):
             for renderer in self.find_renderers(shelf, "musicResponsiveListItemRenderer"):
                 song = self.song_parser.parse_song(renderer)
 
-                if song is None or song.video_id in seen:
+                if song is None or song.id in seen:
                     continue
 
-                seen.add(song.video_id)
+                seen.add(song.id)
                 details.top_songs.append(song)
 
     def _read_songs_endpoint(self, shelf: dict, details: ArtistDetails) -> None:

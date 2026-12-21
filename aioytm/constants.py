@@ -22,6 +22,11 @@ VIDEO_ID_LENGTH = 11
 WEB_API_KEY = "AIzaSyC9XL3ZjWddXya6X74dJoCTL-WEYFDNX30"
 ANDROID_API_KEY = "AIzaSyAOghZGza2MQSZkY_zfZ370N-PUdXEo8AI"
 
+# Sent with the visitor-ID lookup only. In the EU, music.youtube.com
+# otherwise redirects to consent.youtube.com and the page has no visitor ID.
+# "CAI" records that non-essential cookies were rejected.
+CONSENT_COOKIE = "SOCS=CAI"
+
 # How long a failed visitor-ID lookup is remembered before trying again.
 DEFAULT_VISITOR_RETRY_DELAY = 300
 

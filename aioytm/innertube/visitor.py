@@ -5,7 +5,7 @@ import time
 
 import aiohttp
 
-from ..constants import BASE_URL, DEFAULT_VISITOR_RETRY_DELAY
+from ..constants import BASE_URL, CONSENT_COOKIE, DEFAULT_VISITOR_RETRY_DELAY
 from ..exceptions import HTTPError, RateLimitedError
 
 _YTCFG_PATTERN = re.compile(r"ytcfg\.set\s*\(\s*")
@@ -124,10 +124,24 @@ class Visitor:
 
             return visitor_id
 
+    @staticmethod
+    def _with_consent(headers: dict | None) -> dict:
+        """Add the consent cookie, keeping any cookies the caller already set."""
+
+        headers = dict(headers or {})
+        existing = next((key for key in headers if key.lower() == "cookie"), None)
+
+        if existing is None:
+            headers["Cookie"] = CONSENT_COOKIE
+        elif "SOCS=" not in headers[existing]:
+            headers[existing] = f"{headers[existing]}; {CONSENT_COOKIE}"
+
+        return headers
+
     async def _download(self, session: aiohttp.ClientSession, headers: dict | None) -> str | None:
         async with session.get(
             BASE_URL,
-            headers=headers,
+            headers=self._with_consent(headers),
             timeout=aiohttp.ClientTimeout(total=self.timeout),
             allow_redirects=False,
         ) as response:

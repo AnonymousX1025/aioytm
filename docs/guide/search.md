@@ -23,6 +23,23 @@ for song in songs:
 `search()` returns music tracks only (the "Songs" filter on YouTube Music),
 not music videos or podcasts.
 
+Each result is a [`Song`](../reference/models.md#song). Its most useful
+attributes:
+
+| Attribute | Example |
+| --------- | ------- |
+| `song.id` | `"4NRXx6U8ABQ"` (the video ID) |
+| `song.title` | `"Blinding Lights"` |
+| `song.artists` | `[Artist(name="The Weeknd", id="UC…", url="…")]` |
+| `song.album` | `Album(name="After Hours", id="MPREb_…", url="…")` or `None` |
+| `song.duration` / `song.duration_seconds` | `"3:21"` / `201` |
+| `song.views` | `"4.1B views"` |
+| `song.explicit` | `False` |
+| `song.url` | `"https://music.youtube.com/watch?v=4NRXx6U8ABQ"` |
+| `song.thumbnail` | Best artwork URL |
+
+See [Models → `Song`](../reference/models.md#song) for every field.
+
 ### Looking up a URL or video ID
 
 If the query is a YouTube or YouTube Music URL, or an 11-character video ID,

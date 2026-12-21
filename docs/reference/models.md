@@ -36,30 +36,60 @@ from aioytm import (
 
 ## `Song` { #song }
 
-A track. Also the base class of [`AlbumTrack`](#albumtrack) and
-[`PlaylistTrack`](#playlisttrack).
+A track. Returned by `search()` and in `ArtistDetails.top_songs`, and the
+base class of [`AlbumTrack`](#albumtrack) and [`PlaylistTrack`](#playlisttrack),
+so everything below applies to those too.
+
+```python
+songs = await yt.search("blinding lights", limit=1)
+song = songs[0]
+
+song.id  # "4NRXx6U8ABQ"
+song.title  # "Blinding Lights"
+[artist.name for artist in song.artists]  # ["The Weeknd"]
+song.album.name if song.album else None  # "After Hours"
+song.duration, song.duration_seconds  # ("3:21", 201)
+song.url  # "https://music.youtube.com/watch?v=4NRXx6U8ABQ"
+```
+
+### Fields { #song-fields }
 
 | Field | Type | Description |
 | ----- | ---- | ----------- |
-| `title` | `str` | |
-| `video_id` | `str` | 11-character video ID. |
-| `artists` | `list[Artist]` | |
-| `album` | `Album \| None` | |
-| `duration` | `str \| None` | e.g. `"3:45"`. |
-| `duration_seconds` | `int \| None` | |
+| `title` | `str` | The track's title. |
+| `id` | `str` | 11-character YouTube video ID. Pass it to `get_lyrics()`, `get_lyrics_id()` or `player_raw()`. |
+| `artists` | `list[Artist]` | The credited [artists](#artist-and-album), in order. |
+| `album` | `Album \| None` | The [album](#artist-and-album) the track is on, if known. |
+| `duration` | `str \| None` | Display length, e.g. `"3:45"`. |
+| `duration_seconds` | `int \| None` | The same length in seconds. |
 | `views` | `str \| None` | e.g. `"2.5M views"`. |
 | `video_type` | `str \| None` | e.g. `"MUSIC_VIDEO_TYPE_ATV"` (audio track) or `"MUSIC_VIDEO_TYPE_OMV"` (official video). |
 | `radio_id` | `str \| None` | ID of the track's radio (an endless mix). |
 | `credits_id` | `str \| None` | Browse ID of the track's credits page. |
 | `share_id` | `str \| None` | Serialized share entity. |
-| `explicit` | `bool` | |
-| `thumbnails` | `list[dict]` | |
+| `explicit` | `bool` | Whether the track is marked explicit. |
+| `thumbnails` | `list[dict]` | Every artwork size, each `{"url", "width", "height"}`. |
+
+### Properties { #song-properties }
 
 | Property | Description |
 | -------- | ----------- |
-| `url` | `https://music.youtube.com/watch?v=…` |
-| `radio_url` | The track's radio, or `None`. |
-| `thumbnail` | Best thumbnail URL, or `None`. |
+| `url` | `https://music.youtube.com/watch?v=<id>` |
+| `radio_url` | The track's radio, or `None` when there's no `radio_id`. |
+| `thumbnail` | Best thumbnail URL at full resolution, or `None`. |
+
+### Methods { #song-methods }
+
+| Method | Description |
+| ------ | ----------- |
+| `to_dict() -> dict` | Plain data: every field except `thumbnails`, plus `thumbnail`, `url` and `radio_url`. See [Exporting results](../guide/exporting.md). |
+
+!!! warning "Changed in 0.2.0: `video_id` was renamed to `id`"
+
+    `Song.video_id` is now `Song.id`, matching `Artist.id`, `AlbumResult.id`
+    and the other models. `song.video_id` no longer exists and raises
+    `AttributeError`. Construct songs with `Song(title=..., id=...)`, and
+    read `"id"` from `to_dict()` output.
 
 ## `Artist` and `Album` { #artist-and-album }
 

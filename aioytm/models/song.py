@@ -6,8 +6,11 @@ from .common import Album, Artist, best_thumbnail, dataclass_to_dict
 
 @dataclass(slots=True)
 class Song:
+    """A track: a search result, an artist's top song, or an album/playlist track."""
+
     title: str
-    video_id: str
+    id: str
+    """The 11-character YouTube video ID."""
 
     artists: list[Artist] = field(default_factory=list)
     album: Album | None = None
@@ -28,7 +31,7 @@ class Song:
 
     @property
     def url(self) -> str:
-        return f"{BASE_URL}/watch?v={self.video_id}"
+        return f"{BASE_URL}/watch?v={self.id}"
 
     @property
     def radio_url(self) -> str | None:

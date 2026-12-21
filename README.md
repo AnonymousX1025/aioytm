@@ -40,7 +40,7 @@ async def main():
         song = songs[0]
         print(song.title, "—", ", ".join(a.name for a in song.artists), song.url)
 
-        lyrics = await yt.get_lyrics(song.video_id, lyrics_filter=LyricsFilter.TRANSLATION)
+        lyrics = await yt.get_lyrics(song.id, lyrics_filter=LyricsFilter.TRANSLATION)
         if lyrics and lyrics.synced:
             print(lyrics.to_lrc())
 

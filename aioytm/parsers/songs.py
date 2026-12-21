@@ -52,7 +52,7 @@ class SongParser(BaseParser):
 
         return Song(
             title=title,
-            video_id=video_id,
+            id=video_id,
             artists=artists,
             album=album,
             duration=duration,
@@ -91,7 +91,7 @@ class SongParser(BaseParser):
 
         return Song(
             title=title,
-            video_id=video_id,
+            id=video_id,
             artists=artists,
             duration=self.seconds_to_duration(duration_seconds),
             duration_seconds=duration_seconds,
@@ -104,15 +104,15 @@ class SongParser(BaseParser):
         """Parse every song renderer found anywhere in a `/search` response."""
 
         songs = []
-        seen_video_ids = set()
+        seen_ids = set()
 
         for renderer in self.find_renderers(response, "musicResponsiveListItemRenderer"):
             song = self.parse_song(renderer)
 
-            if song is None or song.video_id in seen_video_ids:
+            if song is None or song.id in seen_ids:
                 continue
 
-            seen_video_ids.add(song.video_id)
+            seen_ids.add(song.id)
             songs.append(song)
 
         return songs

@@ -121,7 +121,7 @@ def test_parse_song_extracts_title_artist_album_duration(parser):
     song = parser.parse_song(make_song_renderer())
 
     assert song.title == "Test Song"
-    assert song.video_id == "abcdefghijk"
+    assert song.id == "abcdefghijk"
 
     assert isinstance(song.artists[0], Artist)
     assert song.artists[0].name == "Test Artist"
@@ -165,7 +165,7 @@ def test_parse_songs_deduplicates_by_video_id(parser):
     songs = parser.parse_songs(response)
 
     assert len(songs) == 2
-    assert {s.video_id for s in songs} == {"same_id_123", "other_id_456"}
+    assert {s.id for s in songs} == {"same_id_123", "other_id_456"}
 
 
 def test_parse_player_builds_song_from_video_details(parser):
@@ -187,7 +187,7 @@ def test_parse_player_builds_song_from_video_details(parser):
     song = parser.parse_player(response)
 
     assert song.title == "Player Song"
-    assert song.video_id == "zzzzzzzzzzz"
+    assert song.id == "zzzzzzzzzzz"
     assert song.artists[0].name == "Player Artist"
     assert song.duration == "3:05"
     assert song.duration_seconds == 185
